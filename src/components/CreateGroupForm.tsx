@@ -2,9 +2,73 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { Calendar, Clock } from 'lucide-react';
 
 interface CreateGroupFormProps {
   defaultDisplayName: string;
+}
+
+function formatDateMask(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+function formatTimeMask(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+function validateDateBR(masked: string): { iso: string | null; error: string | null } {
+  if (masked.length < 10) {
+    return { iso: null, error: 'Informe a data completa no formato DD/MM/AAAA.' };
+  }
+  const [ddStr, mmStr, yyyyStr] = masked.split('/');
+  const day = Number(ddStr);
+  const month = Number(mmStr);
+  const year = Number(yyyyStr);
+
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return { iso: null, error: 'Data inválida. Verifique o dia e o mês.' };
+  }
+
+  const parsed = new Date(year, month - 1, day);
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return { iso: null, error: 'Essa data não existe no calendário.' };
+  }
+
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const maxYear = now.getFullYear() + 5;
+
+  if (parsed < todayStart) {
+    return { iso: null, error: 'A data da revelação não pode estar no passado.' };
+  }
+
+  if (year > maxYear) {
+    return { iso: null, error: `Escolha uma data até o ano de ${maxYear}.` };
+  }
+
+  return { iso: `${yyyyStr}-${mmStr}-${ddStr}`, error: null };
+}
+
+function validateTimeBR(masked: string): string | null {
+  if (masked.length < 5) {
+    return 'Informe o horário completo no formato HH:MM.';
+  }
+  const [hhStr, mmStr] = masked.split(':');
+  const hour = Number(hhStr);
+  const minute = Number(mmStr);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    return 'Horário inválido. Use um valor entre 00:00 e 23:59.';
+  }
+  return null;
 }
 
 export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
@@ -20,9 +84,27 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const inlineDateError =
+    revealDate.length === 10 ? validateDateBR(revealDate).error : null;
+  const inlineTimeError =
+    revealTime.length === 5 ? validateTimeBR(revealTime) : null;
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const dateCheck = validateDateBR(revealDate);
+    if (dateCheck.error || !dateCheck.iso) {
+      setError(dateCheck.error ?? 'Informe uma data de revelação válida.');
+      return;
+    }
+
+    const timeError = validateTimeBR(revealTime);
+    if (timeError) {
+      setError(timeError);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -31,7 +113,7 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
-          revealDate,
+          revealDate: dateCheck.iso,
           revealTime,
           suggestedValue,
           rules,
@@ -85,16 +167,28 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
           >
             Data da revelação *
           </label>
-          <input
-            id="revealDate"
-            type="date"
-            required
-            min="2024-01-01"
-            max="2099-12-31"
-            value={revealDate}
-            onChange={(e) => setRevealDate(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#d6ccc0] px-3.5 py-2.5 text-sm outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
-          />
+          <div className="relative mt-1">
+            <input
+              id="revealDate"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              required
+              maxLength={10}
+              placeholder="DD/MM/AAAA"
+              value={revealDate}
+              onChange={(e) => setRevealDate(formatDateMask(e.target.value))}
+              className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm outline-none focus:ring-2 ${
+                inlineDateError
+                  ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                  : 'border-[#d6ccc0] focus:border-[#8b3a3a] focus:ring-[#8b3a3a]/20'
+              }`}
+            />
+            <Calendar className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5c554c]" />
+          </div>
+          {inlineDateError && (
+            <p className="mt-1 text-xs text-red-700">{inlineDateError}</p>
+          )}
         </div>
 
         <div>
@@ -104,14 +198,28 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
           >
             Horário da revelação *
           </label>
-          <input
-            id="revealTime"
-            type="time"
-            required
-            value={revealTime}
-            onChange={(e) => setRevealTime(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#d6ccc0] px-3.5 py-2.5 text-sm outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
-          />
+          <div className="relative mt-1">
+            <input
+              id="revealTime"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              required
+              maxLength={5}
+              placeholder="HH:MM"
+              value={revealTime}
+              onChange={(e) => setRevealTime(formatTimeMask(e.target.value))}
+              className={`w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-10 text-sm outline-none focus:ring-2 ${
+                inlineTimeError
+                  ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
+                  : 'border-[#d6ccc0] focus:border-[#8b3a3a] focus:ring-[#8b3a3a]/20'
+              }`}
+            />
+            <Clock className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5c554c]" />
+          </div>
+          {inlineTimeError && (
+            <p className="mt-1 text-xs text-red-700">{inlineTimeError}</p>
+          )}
         </div>
       </div>
 

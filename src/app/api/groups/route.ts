@@ -13,20 +13,36 @@ interface CreateGroupBody {
   giftHints?: string;
 }
 
-function isValidRevealDate(value: string): boolean {
+function validateRevealDateServer(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
+    return 'Informe uma data de revelação válida.';
   }
   const [year, month, day] = value.split('-').map(Number);
-  if (year < 2024 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) {
-    return false;
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return 'Data de revelação inválida.';
   }
   const parsed = new Date(Date.UTC(year, month - 1, day));
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day
-  );
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return 'Essa data de revelação não existe no calendário.';
+  }
+
+  const todayBR = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date());
+  const currentYear = Number(todayBR.slice(0, 4));
+  const maxYear = currentYear + 5;
+
+  if (value < todayBR) {
+    return 'A data da revelação não pode estar no passado.';
+  }
+  if (year > maxYear) {
+    return `Escolha uma data de revelação até o ano de ${maxYear}.`;
+  }
+  return null;
 }
 
 function isValidRevealTime(value: string): boolean {
@@ -73,11 +89,9 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isValidRevealDate(revealDate)) {
-    return NextResponse.json(
-      { error: 'Informe uma data de revelação válida (ano entre 2024 e 2099).' },
-      { status: 400 },
-    );
+  const dateError = validateRevealDateServer(revealDate);
+  if (dateError) {
+    return NextResponse.json({ error: dateError }, { status: 400 });
   }
 
   if (!isValidRevealTime(revealTime)) {
