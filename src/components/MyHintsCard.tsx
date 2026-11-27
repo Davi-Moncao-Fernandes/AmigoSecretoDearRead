@@ -32,23 +32,35 @@ export function MyHintsCard({ participant, isDrawn }: MyHintsCardProps) {
     setSaving(true);
     try {
       const supabase = createClient();
-      const { error: updateError } = await supabase
+      const { data: updated, error: updateError } = await supabase
         .from('participants')
         .update({
           display_name: displayName.trim(),
           gift_hints: giftHints.trim(),
         })
-        .eq('id', participant.id);
+        .eq('id', participant.id)
+        .select('id')
+        .maybeSingle();
 
       if (updateError) {
         if (updateError.code === '42501') {
           setError(
             'Não é possível editar suas dicas porque o sorteio já foi realizado.',
           );
+          router.refresh();
         } else {
           setError('Não foi possível salvar suas alterações. Tente novamente.');
         }
         setSaving(false);
+        return;
+      }
+
+      if (!updated) {
+        setError(
+          'Não é possível editar suas dicas porque o sorteio já foi realizado.',
+        );
+        setSaving(false);
+        router.refresh();
         return;
       }
 

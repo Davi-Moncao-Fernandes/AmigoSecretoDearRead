@@ -33,4 +33,18 @@ describe('supabase/schema.sql and .env.example', () => {
     expect(envExample).toContain('NEXT_PUBLIC_SUPABASE_ANON_KEY=');
     expect(envExample).toContain('SUPABASE_SERVICE_ROLE_KEY=');
   });
+
+  it('prevents mutating group_id or user_id on participants update', () => {
+    expect(sql).toMatch(/prevent_participant_immutable_changes/i);
+    expect(sql).toMatch(/new\.group_id\s*<>\s*old\.group_id/i);
+    expect(sql).toMatch(/new\.user_id\s*<>\s*old\.user_id/i);
+  });
+
+  it('verifies MyHintsCard checks returned row so stale-tab post-draw updates do not show false success', () => {
+    const myHints = readFileSync(
+      resolve(process.cwd(), 'src/components/MyHintsCard.tsx'),
+      'utf8',
+    );
+    expect(myHints).toMatch(/\.select\(\s*['"]id['"]\s*\)\s*\.maybeSingle\(\)/);
+  });
 });

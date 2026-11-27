@@ -78,6 +78,25 @@ create trigger trg_participants_updated_at
   for each row
   execute function public.handle_updated_at();
 
+-- Trigger para impedir alteração de group_id ou user_id em participants
+create or replace function public.prevent_participant_immutable_changes()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.group_id <> old.group_id or new.user_id <> old.user_id then
+    raise exception 'IMMUTABLE_PARTICIPANT_FIELDS';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_participants_immutable_fields
+  before update on public.participants
+  for each row
+  execute function public.prevent_participant_immutable_changes();
+
 -- ----------------------------------------------------------------------------
 -- 2. Funções auxiliares de autorização (SECURITY DEFINER sem recursão de RLS)
 -- ----------------------------------------------------------------------------
