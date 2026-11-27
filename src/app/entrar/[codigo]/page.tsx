@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BookOpen, Calendar, Lock, ScrollText, Tag } from 'lucide-react';
 import { JoinGroupForm } from '@/components/JoinGroupForm';
-import { formatDateBR } from '@/lib/format';
+import { formatDateTimeBR } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import type { GroupInviteInfo } from '@/types/database';
 
@@ -95,7 +95,7 @@ export default async function EntrarGrupoPage({
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-[#5c554c]">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-[#8b3a3a]" />
-            Revelação: <strong>{formatDateBR(invite.reveal_date)}</strong>
+            Revelação: <strong>{formatDateTimeBR(invite.reveal_date, invite.reveal_time)}</strong>
           </span>
           {invite.suggested_value && (
             <span className="inline-flex items-center gap-1.5">

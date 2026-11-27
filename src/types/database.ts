@@ -3,6 +3,7 @@ export interface Group {
   code: string;
   name: string;
   reveal_date: string;
+  reveal_time?: string;
   suggested_value: string;
   rules: string;
   organizer_id: string;
@@ -42,6 +43,7 @@ export interface GroupInviteInfo {
   code: string;
   name: string;
   reveal_date: string;
+  reveal_time?: string;
   suggested_value: string;
   rules: string;
   is_drawn: boolean;

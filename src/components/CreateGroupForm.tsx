@@ -11,6 +11,7 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [revealDate, setRevealDate] = useState('');
+  const [revealTime, setRevealTime] = useState('');
   const [suggestedValue, setSuggestedValue] = useState('');
   const [rules, setRules] = useState('');
   const [organizerParticipates, setOrganizerParticipates] = useState(true);
@@ -31,6 +32,7 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
         body: JSON.stringify({
           name,
           revealDate,
+          revealTime,
           suggestedValue,
           rules,
           organizerParticipates,
@@ -87,6 +89,8 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
             id="revealDate"
             type="date"
             required
+            min="2024-01-01"
+            max="2099-12-31"
             value={revealDate}
             onChange={(e) => setRevealDate(e.target.value)}
             className="mt-1 w-full rounded-lg border border-[#d6ccc0] px-3.5 py-2.5 text-sm outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
@@ -95,20 +99,37 @@ export function CreateGroupForm({ defaultDisplayName }: CreateGroupFormProps) {
 
         <div>
           <label
-            htmlFor="suggestedValue"
+            htmlFor="revealTime"
             className="block text-sm font-medium text-[#1f1d1a]"
           >
-            Valor sugerido <span className="font-normal text-[#5c554c]">(opcional)</span>
+            Horário da revelação *
           </label>
           <input
-            id="suggestedValue"
-            type="text"
-            value={suggestedValue}
-            onChange={(e) => setSuggestedValue(e.target.value)}
-            placeholder="Ex.: R$ 50 a R$ 80 ou Livre"
+            id="revealTime"
+            type="time"
+            required
+            value={revealTime}
+            onChange={(e) => setRevealTime(e.target.value)}
             className="mt-1 w-full rounded-lg border border-[#d6ccc0] px-3.5 py-2.5 text-sm outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
           />
         </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="suggestedValue"
+          className="block text-sm font-medium text-[#1f1d1a]"
+        >
+          Valor sugerido <span className="font-normal text-[#5c554c]">(opcional)</span>
+        </label>
+        <input
+          id="suggestedValue"
+          type="text"
+          value={suggestedValue}
+          onChange={(e) => setSuggestedValue(e.target.value)}
+          placeholder="Ex.: R$ 50 a R$ 80 ou Livre"
+          className="mt-1 w-full rounded-lg border border-[#d6ccc0] px-3.5 py-2.5 text-sm outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
+        />
       </div>
 
       <div>

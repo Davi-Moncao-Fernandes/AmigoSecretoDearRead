@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Calendar, CheckCircle2, Clock, Plus, Sparkles } from 'lucide-react';
-import { formatDateBR } from '@/lib/format';
+import { formatDateTimeBR } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import type { Group } from '@/types/database';
 
@@ -98,7 +98,7 @@ export default async function GruposPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#5c554c]">
                   <span className="inline-flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5" />
-                    Revelação: {formatDateBR(group.reveal_date)}
+                    Revelação: {formatDateTimeBR(group.reveal_date, group.reveal_time)}
                   </span>
                   {group.suggested_value && (
                     <span>Valor: {group.suggested_value}</span>

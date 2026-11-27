@@ -6,6 +6,15 @@ export function formatDateBR(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+export function formatDateTimeBR(isoDate: string, revealTime?: string | null): string {
+  const date = formatDateBR(isoDate);
+  const time = revealTime?.trim();
+  if (!time) {
+    return date;
+  }
+  return `${date} às ${time}`;
+}
+
 export function sanitizeNextPath(next: string | null | undefined, fallback = '/grupos'): string {
   if (!next || !next.startsWith('/') || next.startsWith('//')) {
     return fallback;

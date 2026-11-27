@@ -14,6 +14,7 @@ create table public.groups (
   code text not null unique,
   name text not null check (char_length(trim(name)) > 0),
   reveal_date date not null,
+  reveal_time text not null default '',
   suggested_value text not null default '',
   rules text not null default '',
   organizer_id uuid not null references auth.users(id) on delete cascade,
@@ -175,6 +176,7 @@ returns table (
   code text,
   name text,
   reveal_date date,
+  reveal_time text,
   suggested_value text,
   rules text,
   is_drawn boolean
@@ -189,6 +191,7 @@ as $$
     g.code,
     g.name,
     g.reveal_date,
+    g.reveal_time,
     g.suggested_value,
     g.rules,
     (g.drawn_at is not null) as is_drawn
@@ -231,11 +234,11 @@ create policy "groups_update_organizer_before_draw"
   using (organizer_id = auth.uid() and drawn_at is null)
   with check (organizer_id = auth.uid() and drawn_at is null);
 
-create policy "groups_delete_organizer_before_draw"
+create policy "groups_delete_organizer"
   on public.groups
   for delete
   to authenticated
-  using (organizer_id = auth.uid() and drawn_at is null);
+  using (organizer_id = auth.uid());
 
 -- ---- participants ----
 create policy "participants_select_group_members_or_organizer"

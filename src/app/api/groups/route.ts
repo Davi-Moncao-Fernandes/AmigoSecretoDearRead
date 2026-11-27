@@ -5,11 +5,36 @@ import { createClient } from '@/lib/supabase/server';
 interface CreateGroupBody {
   name?: string;
   revealDate?: string;
+  revealTime?: string;
   suggestedValue?: string;
   rules?: string;
   organizerParticipates?: boolean;
   displayName?: string;
   giftHints?: string;
+}
+
+function isValidRevealDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  if (year < 2024 || year > 2099 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
+
+function isValidRevealTime(value: string): boolean {
+  if (!/^\d{2}:\d{2}$/.test(value)) {
+    return false;
+  }
+  const [hour, minute] = value.split(':').map(Number);
+  return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
 }
 
 export async function POST(request: Request) {
@@ -34,6 +59,7 @@ export async function POST(request: Request) {
 
   const name = body.name?.trim() ?? '';
   const revealDate = body.revealDate?.trim() ?? '';
+  const revealTime = body.revealTime?.trim() ?? '';
   const suggestedValue = body.suggestedValue?.trim() ?? '';
   const rules = body.rules?.trim() ?? '';
   const organizerParticipates = Boolean(body.organizerParticipates);
@@ -47,9 +73,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(revealDate)) {
+  if (!isValidRevealDate(revealDate)) {
     return NextResponse.json(
-      { error: 'Informe uma data de revelação válida.' },
+      { error: 'Informe uma data de revelação válida (ano entre 2024 e 2099).' },
+      { status: 400 },
+    );
+  }
+
+  if (!isValidRevealTime(revealTime)) {
+    return NextResponse.json(
+      { error: 'Informe um horário de revelação válido.' },
       { status: 400 },
     );
   }
@@ -72,6 +105,7 @@ export async function POST(request: Request) {
         code,
         name,
         reveal_date: revealDate,
+        reveal_time: revealTime,
         suggested_value: suggestedValue,
         rules,
         organizer_id: user.id,

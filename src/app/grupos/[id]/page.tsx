@@ -10,12 +10,13 @@ import {
   Tag,
 } from 'lucide-react';
 import { CopyInviteLink } from '@/components/CopyInviteLink';
+import { DeleteGroupButton } from '@/components/DeleteGroupButton';
 import { DrawButton } from '@/components/DrawButton';
 import { MyHintsCard } from '@/components/MyHintsCard';
 import { ParticipantsList } from '@/components/ParticipantsList';
 import { RestrictionsPanel } from '@/components/RestrictionsPanel';
 import { RevealMatchCard } from '@/components/RevealMatchCard';
-import { formatDateBR } from '@/lib/format';
+import { formatDateTimeBR } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import type { Group, Participant, Restriction } from '@/types/database';
 
@@ -99,7 +100,7 @@ export default async function GrupoDetalhesPage({
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#5c554c]">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-[#8b3a3a]" />
-                Revelação: <strong>{formatDateBR(group.reveal_date)}</strong>
+                Revelação: <strong>{formatDateTimeBR(group.reveal_date, group.reveal_time)}</strong>
               </span>
               {group.suggested_value && (
                 <span className="inline-flex items-center gap-1.5">
@@ -189,6 +190,10 @@ export default async function GrupoDetalhesPage({
           restrictions={restrictions}
           isDrawn={isDrawn}
         />
+      )}
+
+      {isOrganizer && (
+        <DeleteGroupButton groupId={group.id} groupName={group.name} />
       )}
     </div>
   );
