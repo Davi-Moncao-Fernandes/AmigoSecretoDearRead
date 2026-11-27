@@ -16,6 +16,7 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -32,6 +33,11 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
       if (mode === 'signup') {
         if (!name.trim()) {
           setError('Informe seu nome.');
+          setLoading(false);
+          return;
+        }
+        if (!acceptedPrivacy) {
+          setError('Você precisa aceitar a Política de Privacidade (LGPD) para criar sua conta.');
           setLoading(false);
           return;
         }
@@ -128,6 +134,29 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
             className="mt-1 w-full rounded-lg border border-[#d6ccc0] bg-white px-3.5 py-2.5 text-sm text-[#1f1d1a] outline-none focus:border-[#8b3a3a] focus:ring-2 focus:ring-[#8b3a3a]/20"
           />
         </div>
+
+        {mode === 'signup' && (
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#5c554c]">
+            <input
+              type="checkbox"
+              required
+              checked={acceptedPrivacy}
+              onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#d6ccc0] accent-[#8b3a3a]"
+            />
+            <span>
+              Li e concordo com a{' '}
+              <Link
+                href="/privacidade"
+                target="_blank"
+                className="font-semibold text-[#8b3a3a] hover:underline"
+              >
+                Política de Privacidade (LGPD)
+              </Link>{' '}
+              e autorizo o uso do meu e-mail e nome exclusivamente para o Amigo Secreto.
+            </span>
+          </label>
+        )}
 
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">

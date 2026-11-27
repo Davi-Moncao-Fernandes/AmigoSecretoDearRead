@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { translateAuthError } from '@/lib/format';
@@ -22,6 +23,7 @@ export function JoinGroupForm({
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState(defaultDisplayName);
   const [giftHints, setGiftHints] = useState('');
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -38,6 +40,11 @@ export function JoinGroupForm({
         if (authTab === 'signup') {
           if (!displayName.trim()) {
             setError('Informe seu nome.');
+            setLoading(false);
+            return;
+          }
+          if (!acceptedPrivacy) {
+            setError('Você precisa aceitar a Política de Privacidade (LGPD) para criar sua conta.');
             setLoading(false);
             return;
           }
@@ -250,6 +257,30 @@ export function JoinGroupForm({
           Você poderá editar suas dicas enquanto o sorteio não for realizado.
         </p>
       </div>
+
+      {!isAuthenticated && authTab === 'signup' && (
+        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#5c554c]">
+          <input
+            type="checkbox"
+            required
+            checked={acceptedPrivacy}
+            onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#d6ccc0] accent-[#8b3a3a]"
+          />
+          <span>
+            Li e concordo com a{' '}
+            <Link
+              href="/privacidade"
+              target="_blank"
+              className="font-semibold text-[#8b3a3a] hover:underline"
+            >
+              Política de Privacidade (LGPD)
+            </Link>{' '}
+            e autorizo o uso do meu e-mail, nome e dicas exclusivamente para participar do
+            Amigo Secreto.
+          </span>
+        </label>
+      )}
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BookOpen, LogOut, Plus } from 'lucide-react';
+import { BookOpen, LogOut, Plus, User } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 interface NavbarProps {
@@ -40,6 +40,14 @@ export function Navbar({ userEmail }: NavbarProps) {
                 className="rounded-lg px-3 py-2 text-sm font-medium text-[#5c554c] transition hover:bg-[#faf7f2] hover:text-[#1f1d1a]"
               >
                 Meus Grupos
+              </Link>
+              <Link
+                href="/conta"
+                title="Minha Conta e Privacidade (LGPD)"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-[#5c554c] transition hover:bg-[#faf7f2] hover:text-[#1f1d1a]"
+              >
+                <User className="h-4 w-4" />
+                <span className="hidden md:inline">Conta</span>
               </Link>
               <Link
                 href="/grupos/novo"
