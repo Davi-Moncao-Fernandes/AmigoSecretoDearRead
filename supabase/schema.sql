@@ -67,6 +67,7 @@ create index idx_matches_giver_user_id on public.matches(giver_user_id);
 create or replace function public.handle_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -164,6 +165,18 @@ as $$
       and p.group_id = p_group_id
   );
 $$;
+
+revoke all on function public.is_group_organizer(uuid) from public, anon;
+grant execute on function public.is_group_organizer(uuid) to authenticated, service_role;
+
+revoke all on function public.is_group_member(uuid) from public, anon;
+grant execute on function public.is_group_member(uuid) to authenticated, service_role;
+
+revoke all on function public.is_group_open(uuid) from public, anon;
+grant execute on function public.is_group_open(uuid) to authenticated, service_role;
+
+revoke all on function public.participant_belongs_to_group(uuid, uuid) from public, anon;
+grant execute on function public.participant_belongs_to_group(uuid, uuid) to authenticated, service_role;
 
 -- ----------------------------------------------------------------------------
 -- 3. RPC pública segura para página de convite (/entrar/[codigo])
