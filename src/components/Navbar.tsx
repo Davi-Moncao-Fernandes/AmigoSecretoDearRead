@@ -23,7 +23,7 @@ export function Navbar({ userEmail }: NavbarProps) {
     <header className="border-b border-[#e6dfd5] bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <Link
-          href={userEmail ? '/grupos' : '/'}
+          href="/"
           className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#1f1d1a]"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#8b3a3a] text-white">

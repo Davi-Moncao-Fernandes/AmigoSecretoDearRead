@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { BookOpen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 
@@ -14,10 +13,6 @@ export default async function HomePage() {
     isAuthenticated = Boolean(user);
   } catch {
     // Continua exibindo a página inicial se variáveis ainda não estiverem configuradas em build
-  }
-
-  if (isAuthenticated) {
-    redirect('/grupos');
   }
 
   return (
@@ -38,17 +33,26 @@ export default async function HomePage() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            href="/cadastro"
+            href={isAuthenticated ? '/grupos/novo' : '/cadastro'}
             className="rounded-xl bg-[#8b3a3a] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#702d2d]"
           >
             Criar grupo do clube
           </Link>
-          <Link
-            href="/login"
-            className="rounded-xl border border-[#d6ccc0] bg-white px-6 py-3 text-sm font-semibold text-[#1f1d1a] transition hover:bg-[#faf7f2]"
-          >
-            Já tenho conta
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/grupos"
+              className="rounded-xl border border-[#d6ccc0] bg-white px-6 py-3 text-sm font-semibold text-[#1f1d1a] transition hover:bg-[#faf7f2]"
+            >
+              Ver meus grupos
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-xl border border-[#d6ccc0] bg-white px-6 py-3 text-sm font-semibold text-[#1f1d1a] transition hover:bg-[#faf7f2]"
+            >
+              Já tenho conta
+            </Link>
+          )}
         </div>
       </section>
     </div>
