@@ -1,19 +1,23 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BookOpen, Lock, Shuffle, Users } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function HomePage() {
+  let isAuthenticated = false;
+
   try {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (user) {
-      redirect('/grupos');
-    }
+    isAuthenticated = Boolean(user);
   } catch {
     // Continua exibindo a página inicial se variáveis ainda não estiverem configuradas em build
+  }
+
+  if (isAuthenticated) {
+    redirect('/grupos');
   }
 
   return (
@@ -45,47 +49,6 @@ export default async function HomePage() {
           >
             Já tenho conta
           </Link>
-        </div>
-      </section>
-
-      <section className="grid gap-5 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#e6dfd5] bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faf7f2] text-[#8b3a3a]">
-            <Users className="h-5 w-5" />
-          </div>
-          <h2 className="mt-4 text-base font-semibold text-[#1f1d1a]">
-            Auto-cadastro por link
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#5c554c]">
-            Compartilhe um único link com o clube. Cada participante cria sua conta e
-            deixa dicas de gêneros, livros desejados e obras já lidas.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#e6dfd5] bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faf7f2] text-[#2f5241]">
-            <Shuffle className="h-5 w-5" />
-          </div>
-          <h2 className="mt-4 text-base font-semibold text-[#1f1d1a]">
-            Restrições e zero repetições
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#5c554c]">
-            Defina pares que não podem se tirar (mútuos ou unilaterais). O sorteio roda
-            no servidor em transação atômica, sem ninguém tirar a si mesmo.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[#e6dfd5] bg-white p-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#faf7f2] text-[#8b3a3a]">
-            <Lock className="h-5 w-5" />
-          </div>
-          <h2 className="mt-4 text-base font-semibold text-[#1f1d1a]">
-            Sigilo em nível de banco
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#5c554c]">
-            Row Level Security (RLS) garante que cada conta leia exclusivamente quem
-            tirou — permitindo que o organizador também participe sem spoilers.
-          </p>
         </div>
       </section>
     </div>
