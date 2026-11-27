@@ -23,7 +23,7 @@ export default async function HomePage() {
           Clube do Livro Online
         </div>
         <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-[#1f1d1a] sm:text-4xl">
-          Amigo Secreto com sigilo absoluto — nem o organizador vê os pares.
+          Amigo Secreto com sigilo absoluto
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#5c554c]">
           Crie o grupo do seu clube do livro, compartilhe o link de convite e deixe
