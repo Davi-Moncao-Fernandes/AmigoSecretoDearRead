@@ -279,6 +279,7 @@ create policy "participants_delete_organizer_before_draw"
   using (
     public.is_group_organizer(group_id)
     and public.is_group_open(group_id)
+    and user_id <> auth.uid()
   );
 
 -- ---- restrictions (visível e gerenciável apenas pelo organizador) ----

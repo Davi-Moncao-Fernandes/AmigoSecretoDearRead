@@ -98,7 +98,7 @@ export function ParticipantsList({
                   )}
                 </div>
 
-                {isOrganizer && !isDrawn && (
+                {isOrganizer && !isDrawn && !isMe && (
                   <button
                     type="button"
                     disabled={removingId === p.id}
